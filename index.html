@@ -45,12 +45,14 @@
     .split-seg { display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; transition: width 0.15s ease; overflow: hidden; white-space: nowrap; }
     .legend-row { display: flex; gap: 10px 16px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
     .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
-    .control-deck { background: var(--surface); border-radius: 14px; padding: 16px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 14px; }
-    .slider-row { display: flex; flex-direction: column; gap: 6px; }
-    .slider-top { display: flex; justify-content: space-between; align-items: center; }
-    .slider-label { font-size: 13px; font-weight: 600; }
-    .slider-pill { background: var(--surface-dim); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; padding: 4px 10px; border-radius: 8px; min-width: 62px; text-align: center; }
-    input[type="range"] { width: 100%; height: 8px; accent-color: var(--primary); cursor: pointer; margin: 4px 0; }
+    .control-deck { background: var(--surface); border-radius: 14px; padding: 16px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 480px) { .control-deck { grid-template-columns: 1fr 1fr; gap: 10px; } }
+    .input-field { display: flex; flex-direction: column; gap: 6px; }
+    .input-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .input-box { display: flex; align-items: center; background: var(--surface-dim); border: 1.5px solid transparent; border-radius: 10px; padding: 8px 12px; transition: border-color 0.15s; }
+    .input-box:focus-within { border-color: var(--primary); }
+    .input-affix { font-size: 15px; font-weight: 600; color: var(--muted); user-select: none; }
+    .num-input { width: 100%; border: none; background: transparent; color: var(--text); font: inherit; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; outline: none; padding: 2px 6px; min-width: 0; }
     .table-card { background: var(--surface); border-radius: 14px; overflow: hidden; }
     table { width: 100%; border-collapse: collapse; }
     th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 13px; }
@@ -66,7 +68,7 @@
   <div class="app-wrap">
     <div class="app-header">
       <h1 class="app-title">Indian Apparel Profit &amp; Tax Calculator</h1>
-      <p class="app-sub">Unit economics across Own D2C, Amazon, Flipkart, Myntra, and Ajio (FY 2026–27 GST, TCS &amp; TDS).</p>
+      <p class="app-sub">Type your price, cost, ad spend, and return rate to see live profit &amp; taxes across channels.</p>
     </div>
     <div class="channel-bar">
       <div class="channel-scroll">
@@ -114,21 +116,21 @@
       </div>
     </div>
     <div class="control-deck">
-      <div class="slider-row">
-        <div class="slider-top"><label class="slider-label" for="in-price">Selling Price (INR)</label><div id="val-price" class="slider-pill">₹999</div></div>
-        <input id="in-price" type="range" min="399" max="3999" step="50" value="999">
+      <div class="input-field">
+        <label class="input-label" for="in-price">Selling Price</label>
+        <div class="input-box"><span class="input-affix">₹</span><input id="in-price" class="num-input" type="number" inputmode="decimal" min="0" step="1" value="999"></div>
       </div>
-      <div class="slider-row">
-        <div class="slider-top"><label class="slider-label" for="in-cogs">Product Cost / COGS (INR)</label><div id="val-cogs" class="slider-pill">₹280</div></div>
-        <input id="in-cogs" type="range" min="100" max="1200" step="10" value="280">
+      <div class="input-field">
+        <label class="input-label" for="in-cogs">Product Cost (COGS)</label>
+        <div class="input-box"><span class="input-affix">₹</span><input id="in-cogs" class="num-input" type="number" inputmode="decimal" min="0" step="1" value="280"></div>
       </div>
-      <div class="slider-row">
-        <div class="slider-top"><label class="slider-label" for="in-ads">Ad Spend / CAC (%)</label><div id="val-ads" class="slider-pill">15%</div></div>
-        <input id="in-ads" type="range" min="0" max="35" step="1" value="15">
+      <div class="input-field">
+        <label class="input-label" for="in-ads">Ad Spend / CAC</label>
+        <div class="input-box"><input id="in-ads" class="num-input" type="number" inputmode="decimal" min="0" max="100" step="1" value="15"><span class="input-affix">%</span></div>
       </div>
-      <div class="slider-row">
-        <div class="slider-top"><label class="slider-label" for="in-rto">Return / RTO Rate (%)</label><div id="val-rto" class="slider-pill">20%</div></div>
-        <input id="in-rto" type="range" min="0" max="40" step="1" value="20">
+      <div class="input-field">
+        <label class="input-label" for="in-rto">Return / RTO Rate</label>
+        <div class="input-box"><input id="in-rto" class="num-input" type="number" inputmode="decimal" min="0" max="90" step="1" value="20"><span class="input-affix">%</span></div>
       </div>
     </div>
     <div class="table-card">
@@ -161,25 +163,23 @@
       });
     });
     function updateCalc() {
-      const price = parseFloat(priceEl.value), cogs = parseFloat(cogsEl.value);
-      const adsPct = parseFloat(adsEl.value) / 100, rtoPct = parseFloat(rtoEl.value) / 100;
+      const price = Math.max(0, parseFloat(priceEl.value) || 0);
+      const cogs = Math.max(0, parseFloat(cogsEl.value) || 0);
+      const adsPct = Math.min(100, Math.max(0, parseFloat(adsEl.value) || 0)) / 100;
+      const rtoPct = Math.min(90, Math.max(0, parseFloat(rtoEl.value) || 0)) / 100;
       const ch = channels[activeChannel];
-      document.getElementById('val-price').textContent = fmtINR.format(price);
-      document.getElementById('val-cogs').textContent = fmtINR.format(cogs);
-      document.getElementById('val-ads').textContent = `${Math.round(adsPct * 100)}%`;
-      document.getElementById('val-rto').textContent = `${Math.round(rtoPct * 100)}%`;
       document.getElementById('channel-badge').textContent = ch.note;
       const gstRate = price <= 2500 ? 0.05 : 0.18;
       const netRev = price / (1 + gstRate), outputGst = price - netRev;
-      const commAmt = price * ch.commRate(price), fixedAmt = ch.fixedFee(price), fwdAmt = ch.fwdShip();
+      const commAmt = price * ch.commRate(price), fixedAmt = price > 0 ? ch.fixedFee(price) : 0, fwdAmt = price > 0 ? ch.fwdShip() : 0;
       const baseFees = commAmt + fixedAmt + fwdAmt, gstOnFees = baseFees * 0.18;
-      const rtoDrag = (rtoPct / Math.max(0.1, 1 - rtoPct)) * ch.revPenalty();
+      const rtoDrag = price > 0 ? (rtoPct / Math.max(0.1, 1 - rtoPct)) * ch.revPenalty() : 0;
       const adSpend = price * adsPct;
       const tcsAmt = ch.isMarketplace ? netRev * 0.005 : 0, tdsAmt = ch.isMarketplace ? price * 0.001 : 0;
       const cashTaxHold = tcsAmt + tdsAmt;
       const payoutPreCogs = price - baseFees - gstOnFees - cashTaxHold;
       const netProfit = netRev - cogs - baseFees - rtoDrag - adSpend;
-      const netMarginPct = (netProfit / netRev) * 100;
+      const netMarginPct = netRev > 0 ? (netProfit / netRev) * 100 : 0;
       const profitEl = document.getElementById('out-profit');
       profitEl.textContent = fmtINR.format(netProfit);
       profitEl.style.color = netProfit >= 0 ? 'var(--positive)' : 'var(--error)';
@@ -189,7 +189,7 @@
       document.getElementById('out-payout').textContent = fmtINR.format(payoutPreCogs);
       document.getElementById('out-tax-hold').textContent = ch.isMarketplace ? `TCS + TDS: ${fmtINR.format(cashTaxHold)} (credit)` : 'No TCS/TDS on D2C';
       const posProfit = Math.max(0, netProfit);
-      const totalBar = posProfit + cogs + baseFees + (adSpend + rtoDrag) + outputGst;
+      const totalBar = Math.max(1, posProfit + cogs + baseFees + (adSpend + rtoDrag) + outputGst);
       [['seg-profit', posProfit], ['seg-cogs', cogs], ['seg-fees', baseFees], ['seg-ads', adSpend + rtoDrag], ['seg-gst', outputGst]].forEach(([id, val]) => {
         const el = document.getElementById(id), w = (val / totalBar) * 100;
         el.style.width = `${w.toFixed(1)}%`;
