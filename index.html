@@ -1,819 +1,227 @@
-&lt;!DOCTYPE html&gt;
-
-&lt;html lang=&quot;en&quot;&gt;
-
-&lt;head&gt;
-
-  &lt;meta charset=&quot;utf-8&quot;&gt;
-
-  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
-
-  &lt;title&gt;Indian Apparel Profit &amp;amp; Tax Calculator&lt;/title&gt;
-
-  &lt;style&gt;
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Indian Apparel Profit &amp; Tax Calculator</title>
+  <style>
     :root {
-
-      --bg: #f6f7f9;
-
-      --surface: #ffffff;
-
-      --surface-dim: #eef1f5;
-
-      --text: #0f172a;
-
-      --muted: #475569;
-
-      --border: #e2e8f0;
-
-      --primary: #2563eb;
-
-      --primary-soft: #dbeafe;
-
-      --positive: #059669;
-
-      --error: #dc2626;
-
-      --c-profit: #16a34a;
-
-      --c-cogs: #475569;
-
-      --c-fees: #2563eb;
-
-      --c-ads: #d97706;
-
-      --c-gst: #7c3aed;
-
+      --bg: #f6f7f9; --surface: #ffffff; --surface-dim: #eef1f5;
+      --text: #0f172a; --muted: #475569; --border: #e2e8f0;
+      --primary: #2563eb; --primary-soft: #dbeafe;
+      --positive: #059669; --error: #dc2626;
+      --c-profit: #16a34a; --c-cogs: #475569; --c-fees: #2563eb; --c-ads: #d97706; --c-gst: #7c3aed;
     }
-
     @media (prefers-color-scheme: dark) {
-
       :root {
-
-        --bg: #0f1115;
-
-        --surface: #181b22;
-
-        --surface-dim: #232732;
-
-        --text: #f1f5f9;
-
-        --muted: #94a3b8;
-
-        --border: #2e3442;
-
-        --primary: #60a5fa;
-
-        --primary-soft: #1e3a8a;
-
-        --positive: #34d399;
-
-        --error: #f87171;
-
+        --bg: #0f1115; --surface: #181b22; --surface-dim: #232732;
+        --text: #f1f5f9; --muted: #94a3b8; --border: #2e3442;
+        --primary: #60a5fa; --primary-soft: #1e3a8a;
+        --positive: #34d399; --error: #f87171;
       }
-
     }
-
     *, *::before, *::after { box-sizing: border-box; }
-
-    body {
-
-      margin: 0;
-
-      padding: 16px;
-
-      background: var(--bg);
-
-      color: var(--text);
-
-      font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Inter, sans-serif;
-
-      font-size: 14px;
-
-      line-height: 1.45;
-
-    }
-
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif; font-size: 14px; line-height: 1.45; }
     .app-wrap { max-width: 760px; margin: 0 auto; }
-
     .app-header { margin-bottom: 14px; }
-
     .app-title { font-size: 20px; font-weight: 700; margin: 0 0 2px 0; }
-
     .app-sub { font-size: 13px; color: var(--muted); margin: 0; }
-
-
-
     .channel-bar { margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px; }
-
     .channel-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
-
-    .seg-group {
-
-      display: inline-flex;
-
-      background: var(--surface-dim);
-
-      padding: 4px;
-
-      border-radius: 999px;
-
-      gap: 4px;
-
-    }
-
-    .seg-btn {
-
-      border: none;
-
-      background: transparent;
-
-      color: var(--muted);
-
-      font: inherit;
-
-      font-size: 13px;
-
-      font-weight: 600;
-
-      padding: 8px 14px;
-
-      border-radius: 999px;
-
-      cursor: pointer;
-
-      white-space: nowrap;
-
-      transition: background 0.15s, color 0.15s;
-
-    }
-
-    .seg-btn.is-active {
-
-      background: var(--surface);
-
-      color: var(--text);
-
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-
-    }
-
+    .seg-group { display: inline-flex; background: var(--surface-dim); padding: 4px; border-radius: 999px; gap: 4px; }
+    .seg-btn { border: none; background: transparent; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+    .seg-btn.is-active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
     .channel-note { font-size: 12px; color: var(--muted); }
-
-    @media (min-width: 600px) {
-
-      .channel-bar { flex-direction: row; align-items: center; justify-content: space-between; }
-
-    }
-
-
-
+    @media (min-width: 600px) { .channel-bar { flex-direction: row; align-items: center; justify-content: space-between; } }
     .kpi-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-
     .kpi-card { background: var(--surface); border-radius: 14px; padding: 14px 16px; }
-
     .kpi-hero { grid-column: 1 / -1; }
-
-    @media (min-width: 600px) {
-
-      .kpi-strip { grid-template-columns: repeat(3, 1fr); gap: 12px; }
-
-      .kpi-hero { grid-column: auto; }
-
-    }
-
+    @media (min-width: 600px) { .kpi-strip { grid-template-columns: repeat(3, 1fr); gap: 12px; } .kpi-hero { grid-column: auto; } }
     .kpi-label { font-size: 12px; font-weight: 500; color: var(--muted); }
-
     .kpi-val { font-size: 24px; line-height: 30px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 4px; }
-
     .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
-
-
-
     .split-stage { background: var(--surface); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
-
     .split-bar { display: flex; height: 28px; border-radius: 8px; overflow: hidden; gap: 2px; margin-bottom: 10px; }
-
-    .split-seg {
-
-      display: flex; align-items: center; justify-content: center;
-
-      font-size: 12px; font-weight: 600; color: #ffffff;
-
-      font-variant-numeric: tabular-nums; transition: width 0.15s ease;
-
-      overflow: hidden; white-space: nowrap;
-
-    }
-
+    .split-seg { display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; transition: width 0.15s ease; overflow: hidden; white-space: nowrap; }
     .legend-row { display: flex; gap: 10px 16px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
-
     .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
-
-
-
     .control-deck { background: var(--surface); border-radius: 14px; padding: 16px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 14px; }
-
     .slider-row { display: flex; flex-direction: column; gap: 6px; }
-
     .slider-top { display: flex; justify-content: space-between; align-items: center; }
-
-    .slider-label { font-size: 13px; font-weight: 600; color: var(--text); }
-
-    .slider-pill {
-
-      background: var(--surface-dim);
-
-      color: var(--text);
-
-      font-size: 13px;
-
-      font-weight: 700;
-
-      font-variant-numeric: tabular-nums;
-
-      padding: 4px 10px;
-
-      border-radius: 8px;
-
-      min-width: 62px;
-
-      text-align: center;
-
-    }
-
-    input[type="range"] {
-
-      width: 100%;
-
-      height: 8px;
-
-      accent-color: var(--primary);
-
-      cursor: pointer;
-
-      margin: 4px 0;
-
-    }
-
-
-
+    .slider-label { font-size: 13px; font-weight: 600; }
+    .slider-pill { background: var(--surface-dim); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; padding: 4px 10px; border-radius: 8px; min-width: 62px; text-align: center; }
+    input[type="range"] { width: 100%; height: 8px; accent-color: var(--primary); cursor: pointer; margin: 4px 0; }
     .table-card { background: var(--surface); border-radius: 14px; overflow: hidden; }
-
     table { width: 100%; border-collapse: collapse; }
-
     th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 13px; }
-
     th { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; background: var(--surface-dim); }
-
     tr:last-child td { border-bottom: none; }
-
-    .item-main { font-weight: 600; color: var(--text); }
-
+    .item-main { font-weight: 600; }
     .item-rule { font-size: 12px; color: var(--muted); margin-top: 2px; }
-
     .num-cell { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
-
     .row-highlight { background: var(--primary-soft); }
-
-  &lt;/style&gt;
-
-&lt;/head&gt;
-
-&lt;body&gt;
-
-  &lt;div class=&quot;app-wrap&quot;&gt;
-
-    &lt;div class=&quot;app-header&quot;&gt;
-
-      &lt;h1 class=&quot;app-title&quot;&gt;Indian Apparel Profit &amp;amp; Tax Calculator&lt;/h1&gt;
-
-      &lt;p class=&quot;app-sub&quot;&gt;Unit economics across Own D2C, Amazon, Flipkart, Myntra, and Ajio (FY 2026–27 GST, TCS &amp;amp; TDS).&lt;/p&gt;
-
-    &lt;/div&gt;
-
-
-
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <div class="app-header">
+      <h1 class="app-title">Indian Apparel Profit &amp; Tax Calculator</h1>
+      <p class="app-sub">Unit economics across Own D2C, Amazon, Flipkart, Myntra, and Ajio (FY 2026–27 GST, TCS &amp; TDS).</p>
+    </div>
     <div class="channel-bar">
-
       <div class="channel-scroll">
-
         <div class="seg-group" role="group" aria-label="Sales Channel">
-
           <button type="button" class="seg-btn is-active" data-ch="d2c">Own D2C</button>
-
           <button type="button" class="seg-btn" data-ch="amazon">Amazon</button>
-
           <button type="button" class="seg-btn" data-ch="flipkart">Flipkart</button>
-
           <button type="button" class="seg-btn" data-ch="myntra">Myntra</button>
-
           <button type="button" class="seg-btn" data-ch="ajio">Ajio</button>
-
         </div>
-
       </div>
-
       <div id="channel-badge" class="channel-note">2% PG fee, T+2 payout</div>
-
     </div>
-
-
-
     <div class="kpi-strip">
-
       <div class="kpi-card kpi-hero">
-
         <div class="kpi-label">Final Net Profit / Unit</div>
-
         <div class="kpi-val" id="out-profit">₹0</div>
-
         <div class="kpi-sub" id="out-margin">0.0% net margin</div>
-
       </div>
-
       <div class="kpi-card">
-
         <div class="kpi-label">Net Revenue (ex-GST)</div>
-
         <div class="kpi-val" id="out-netrev">₹0</div>
-
         <div class="kpi-sub" id="out-gst-note">5% Apparel GST</div>
-
       </div>
-
       <div class="kpi-card">
-
         <div class="kpi-label">Payout (pre-COGS)</div>
-
         <div class="kpi-val" id="out-payout">₹0</div>
-
         <div class="kpi-sub" id="out-tax-hold">TCS + TDS: ₹0</div>
-
       </div>
-
     </div>
-
-
-
     <div class="split-stage">
-
-      <div class="split-bar" role="img" aria-label="Selling price breakdown">
-
-        <div id="seg-profit" class="split-seg" style="background: var(--c-profit); width: 25%;"></div>
-
-        <div id="seg-cogs" class="split-seg" style="background: var(--c-cogs); width: 25%;"></div>
-
-        <div id="seg-fees" class="split-seg" style="background: var(--c-fees); width: 25%;"></div>
-
-        <div id="seg-ads" class="split-seg" style="background: var(--c-ads); width: 15%;"></div>
-
-        <div id="seg-gst" class="split-seg" style="background: var(--c-gst); width: 10%;"></div>
-
+      <div class="split-bar">
+        <div id="seg-profit" class="split-seg" style="background:var(--c-profit);width:25%;"></div>
+        <div id="seg-cogs" class="split-seg" style="background:var(--c-cogs);width:25%;"></div>
+        <div id="seg-fees" class="split-seg" style="background:var(--c-fees);width:25%;"></div>
+        <div id="seg-ads" class="split-seg" style="background:var(--c-ads);width:15%;"></div>
+        <div id="seg-gst" class="split-seg" style="background:var(--c-gst);width:10%;"></div>
       </div>
-
       <div class="legend-row">
-
-        <span><span class="legend-dot" style="background: var(--c-profit);"></span>Net Profit</span>
-
-        <span><span class="legend-dot" style="background: var(--c-cogs);"></span>COGS</span>
-
-        <span><span class="legend-dot" style="background: var(--c-fees);"></span>Fees &amp; Logistics</span>
-
-        <span><span class="legend-dot" style="background: var(--c-ads);"></span>Ads &amp; Returns</span>
-
-        <span><span class="legend-dot" style="background: var(--c-gst);"></span>Output GST</span>
-
+        <span><span class="legend-dot" style="background:var(--c-profit);"></span>Net Profit</span>
+        <span><span class="legend-dot" style="background:var(--c-cogs);"></span>COGS</span>
+        <span><span class="legend-dot" style="background:var(--c-fees);"></span>Fees &amp; Logistics</span>
+        <span><span class="legend-dot" style="background:var(--c-ads);"></span>Ads &amp; Returns</span>
+        <span><span class="legend-dot" style="background:var(--c-gst);"></span>Output GST</span>
       </div>
-
     </div>
-
-
-
     <div class="control-deck">
-
       <div class="slider-row">
-
-        <div class="slider-top">
-
-          <label class="slider-label" for="in-price">Selling Price (INR)</label>
-
-          <div id="val-price" class="slider-pill">₹999</div>
-
-        </div>
-
+        <div class="slider-top"><label class="slider-label" for="in-price">Selling Price (INR)</label><div id="val-price" class="slider-pill">₹999</div></div>
         <input id="in-price" type="range" min="399" max="3999" step="50" value="999">
-
       </div>
-
       <div class="slider-row">
-
-        <div class="slider-top">
-
-          <label class="slider-label" for="in-cogs">Product Cost / COGS (INR)</label>
-
-          <div id="val-cogs" class="slider-pill">₹280</div>
-
-        </div>
-
+        <div class="slider-top"><label class="slider-label" for="in-cogs">Product Cost / COGS (INR)</label><div id="val-cogs" class="slider-pill">₹280</div></div>
         <input id="in-cogs" type="range" min="100" max="1200" step="10" value="280">
-
       </div>
-
       <div class="slider-row">
-
-        <div class="slider-top">
-
-          <label class="slider-label" for="in-ads">Ad Spend / CAC (%)</label>
-
-          <div id="val-ads" class="slider-pill">15%</div>
-
-        </div>
-
+        <div class="slider-top"><label class="slider-label" for="in-ads">Ad Spend / CAC (%)</label><div id="val-ads" class="slider-pill">15%</div></div>
         <input id="in-ads" type="range" min="0" max="35" step="1" value="15">
-
       </div>
-
       <div class="slider-row">
-
-        <div class="slider-top">
-
-          <label class="slider-label" for="in-rto">Return / RTO Rate (%)</label>
-
-          <div id="val-rto" class="slider-pill">20%</div>
-
-        </div>
-
+        <div class="slider-top"><label class="slider-label" for="in-rto">Return / RTO Rate (%)</label><div id="val-rto" class="slider-pill">20%</div></div>
         <input id="in-rto" type="range" min="0" max="40" step="1" value="20">
-
       </div>
-
     </div>
-
-
-
     <div class="table-card">
-
       <table>
-
-        <thead>
-
-          <tr>
-
-            <th>Cost / Tax Line Item</th>
-
-            <th class="num-cell">Amount (INR)</th>
-
-          </tr>
-
-        </thead>
-
+        <thead><tr><th>Cost / Tax Line Item</th><th class="num-cell">Amount (INR)</th></tr></thead>
         <tbody id="breakdown-body"></tbody>
-
       </table>
-
     </div>
-
-  &lt;/div&gt;
-
-
-
-  &lt;script&gt;
-
-    const fmtINR = new Intl.NumberFormat(&#39;en-IN&#39;, { style: &#39;currency&#39;, currency: &#39;INR&#39;, maximumFractionDigits: 0 });
-
-    let activeChannel = &#39;d2c&#39;;
-
-
-
+  </div>
+  <script>
+    const fmtINR = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+    let activeChannel = 'd2c';
     const channels = {
-
-      d2c: {
-
-        name: &#39;Own D2C (Shopify)&#39;,
-
-        note: &#39;2% PG fee, T+2 payout, no marketplace commission&#39;,
-
-        commRate: () =&gt; 0.02,
-
-        commLabel: () =&gt; &#39;2.0% Payment Gateway&#39;,
-
-        fixedFee: () =&gt; 0,
-
-        fwdShip: () =&gt; 80,
-
-        revPenalty: () =&gt; 75,
-
-        isMarketplace: false
-
-      },
-
-      amazon: {
-
-        name: &#39;Amazon India&#39;,
-
-        note: &#39;0% referral &lt;= ₹1,000; 23% above ₹1,000&#39;,
-
-        commRate: (p) =&gt; (p &lt;= 1000 ? 0 : 0.23),
-
-        commLabel: (p) =&gt; (p &lt;= 1000 ? &#39;0% Referral (&lt;= ₹1,000)&#39; : &#39;23.0% Referral (&gt; ₹1,000)&#39;),
-
-        fixedFee: (p) =&gt; (p &lt;= 500 ? 25 : (p &lt;= 1000 ? 45 : 65)),
-
-        fwdShip: () =&gt; 75,
-
-        revPenalty: () =&gt; 110,
-
-        isMarketplace: true
-
-      },
-
-      flipkart: {
-
-        name: &#39;Flipkart&#39;,
-
-        note: &#39;0% fashion commission + fixed &amp; collection fees&#39;,
-
-        commRate: () =&gt; 0.02,
-
-        commLabel: () =&gt; &#39;0% Comm + 2.0% Collection&#39;,
-
-        fixedFee: (p) =&gt; (p &lt;= 1000 ? 35 : 50),
-
-        fwdShip: () =&gt; 75,
-
-        revPenalty: () =&gt; 105,
-
-        isMarketplace: true
-
-      },
-
-      myntra: {
-
-        name: &#39;Myntra&#39;,
-
-        note: &#39;20% std commission (0% under Rising Stars), D+15 payout&#39;,
-
-        commRate: () =&gt; 0.215,
-
-        commLabel: () =&gt; &#39;20% Comm + 1.5% Collection&#39;,
-
-        fixedFee: () =&gt; 25,
-
-        fwdShip: () =&gt; 80,
-
-        revPenalty: () =&gt; 150,
-
-        isMarketplace: true
-
-      },
-
-      ajio: {
-
-        name: &#39;Ajio (Emerging)&#39;,
-
-        note: &#39;23% commission, flat ₹95 forward / ₹75 reverse&#39;,
-
-        commRate: () =&gt; 0.23,
-
-        commLabel: () =&gt; &#39;23.0% Emerging Brand&#39;,
-
-        fixedFee: () =&gt; 0,
-
-        fwdShip: () =&gt; 95,
-
-        revPenalty: () =&gt; 170,
-
-        isMarketplace: true
-
-      }
-
+      d2c: { name: 'Own D2C (Shopify)', note: '2% PG fee, T+2 payout, no marketplace commission', commRate: () => 0.02, commLabel: () => '2.0% Payment Gateway', fixedFee: () => 0, fwdShip: () => 80, revPenalty: () => 75, isMarketplace: false },
+      amazon: { name: 'Amazon India', note: '0% referral <= ₹1,000; 23% above ₹1,000', commRate: (p) => (p <= 1000 ? 0 : 0.23), commLabel: (p) => (p <= 1000 ? '0% Referral (<= ₹1,000)' : '23.0% Referral (> ₹1,000)'), fixedFee: (p) => (p <= 500 ? 25 : (p <= 1000 ? 45 : 65)), fwdShip: () => 75, revPenalty: () => 110, isMarketplace: true },
+      flipkart: { name: 'Flipkart', note: '0% fashion commission + fixed & collection fees', commRate: () => 0.02, commLabel: () => '0% Comm + 2.0% Collection', fixedFee: (p) => (p <= 1000 ? 35 : 50), fwdShip: () => 75, revPenalty: () => 105, isMarketplace: true },
+      myntra: { name: 'Myntra', note: '20% std commission (0% under Rising Stars), D+15 payout', commRate: () => 0.215, commLabel: () => '20% Comm + 1.5% Collection', fixedFee: () => 25, fwdShip: () => 80, revPenalty: () => 150, isMarketplace: true },
+      ajio: { name: 'Ajio (Emerging)', note: '23% commission, flat ₹95 forward / ₹75 reverse', commRate: () => 0.23, commLabel: () => '23.0% Emerging Brand', fixedFee: () => 0, fwdShip: () => 95, revPenalty: () => 170, isMarketplace: true }
     };
-
-
-
-    const priceEl = document.getElementById(&#39;in-price&#39;);
-
-    const cogsEl = document.getElementById(&#39;in-cogs&#39;);
-
-    const adsEl = document.getElementById(&#39;in-ads&#39;);
-
-    const rtoEl = document.getElementById(&#39;in-rto&#39;);
-
-
-
-    document.querySelectorAll(&#39;.seg-btn&#39;).forEach(btn =&gt; {
-
-      btn.addEventListener(&#39;click&#39;, () =&gt; {
-
-        document.querySelectorAll(&#39;.seg-btn&#39;).forEach(b =&gt; b.classList.remove(&#39;is-active&#39;));
-
-        btn.classList.add(&#39;is-active&#39;);
-
-        activeChannel = btn.getAttribute(&#39;data-ch&#39;);
-
+    const priceEl = document.getElementById('in-price');
+    const cogsEl = document.getElementById('in-cogs');
+    const adsEl = document.getElementById('in-ads');
+    const rtoEl = document.getElementById('in-rto');
+    document.querySelectorAll('.seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        activeChannel = btn.getAttribute('data-ch');
         updateCalc();
-
       });
-
     });
-
-
-
     function updateCalc() {
-
-      const price = parseFloat(priceEl.value);
-
-      const cogs = parseFloat(cogsEl.value);
-
-      const adsPct = parseFloat(adsEl.value) / 100;
-
-      const rtoPct = parseFloat(rtoEl.value) / 100;
-
+      const price = parseFloat(priceEl.value), cogs = parseFloat(cogsEl.value);
+      const adsPct = parseFloat(adsEl.value) / 100, rtoPct = parseFloat(rtoEl.value) / 100;
       const ch = channels[activeChannel];
-
-
-
-      document.getElementById(&#39;val-price&#39;).textContent = fmtINR.format(price);
-
-      document.getElementById(&#39;val-cogs&#39;).textContent = fmtINR.format(cogs);
-
-      document.getElementById(&#39;val-ads&#39;).textContent = `${Math.round(adsPct * 100)}%`;
-
-      document.getElementById(&#39;val-rto&#39;).textContent = `${Math.round(rtoPct * 100)}%`;
-
-      document.getElementById(&#39;channel-badge&#39;).textContent = ch.note;
-
-
-
-      const gstRate = price &lt;= 2500 ? 0.05 : 0.18;
-
-      const netRev = price / (1 + gstRate);
-
-      const outputGst = price - netRev;
-
-
-
-      const commAmt = price * ch.commRate(price);
-
-      const fixedAmt = ch.fixedFee(price);
-
-      const fwdAmt = ch.fwdShip();
-
-      const baseFees = commAmt + fixedAmt + fwdAmt;
-
-      const gstOnFees = baseFees * 0.18;
-
-
-
+      document.getElementById('val-price').textContent = fmtINR.format(price);
+      document.getElementById('val-cogs').textContent = fmtINR.format(cogs);
+      document.getElementById('val-ads').textContent = `${Math.round(adsPct * 100)}%`;
+      document.getElementById('val-rto').textContent = `${Math.round(rtoPct * 100)}%`;
+      document.getElementById('channel-badge').textContent = ch.note;
+      const gstRate = price <= 2500 ? 0.05 : 0.18;
+      const netRev = price / (1 + gstRate), outputGst = price - netRev;
+      const commAmt = price * ch.commRate(price), fixedAmt = ch.fixedFee(price), fwdAmt = ch.fwdShip();
+      const baseFees = commAmt + fixedAmt + fwdAmt, gstOnFees = baseFees * 0.18;
       const rtoDrag = (rtoPct / Math.max(0.1, 1 - rtoPct)) * ch.revPenalty();
-
       const adSpend = price * adsPct;
-
-
-
-      const tcsAmt = ch.isMarketplace ? netRev * 0.005 : 0;
-
-      const tdsAmt = ch.isMarketplace ? price * 0.001 : 0;
-
+      const tcsAmt = ch.isMarketplace ? netRev * 0.005 : 0, tdsAmt = ch.isMarketplace ? price * 0.001 : 0;
       const cashTaxHold = tcsAmt + tdsAmt;
-
-
-
       const payoutPreCogs = price - baseFees - gstOnFees - cashTaxHold;
-
       const netProfit = netRev - cogs - baseFees - rtoDrag - adSpend;
-
       const netMarginPct = (netProfit / netRev) * 100;
-
-
-
-      const profitEl = document.getElementById(&#39;out-profit&#39;);
-
+      const profitEl = document.getElementById('out-profit');
       profitEl.textContent = fmtINR.format(netProfit);
-
-      profitEl.style.color = netProfit &gt;= 0 ? &#39;var(--positive)&#39; : &#39;var(--error)&#39;;
-
-      document.getElementById(&#39;out-margin&#39;).textContent = `${netMarginPct.toFixed(1)}% of Net Rev (ex-GST)`;
-
-
-
-      document.getElementById(&#39;out-netrev&#39;).textContent = fmtINR.format(netRev);
-
-      document.getElementById(&#39;out-gst-note&#39;).textContent = `${Math.round(gstRate * 100)}% GST (${price &lt;= 2500 ? &#39;&lt;= ₹2,500&#39; : &#39;&gt; ₹2,500&#39;})`;
-
-      document.getElementById(&#39;out-payout&#39;).textContent = fmtINR.format(payoutPreCogs);
-
-      document.getElementById(&#39;out-tax-hold&#39;).textContent = ch.isMarketplace ? `TCS + TDS: ${fmtINR.format(cashTaxHold)} (credit)` : &#39;No TCS/TDS on D2C&#39;;
-
-
-
+      profitEl.style.color = netProfit >= 0 ? 'var(--positive)' : 'var(--error)';
+      document.getElementById('out-margin').textContent = `${netMarginPct.toFixed(1)}% of Net Rev (ex-GST)`;
+      document.getElementById('out-netrev').textContent = fmtINR.format(netRev);
+      document.getElementById('out-gst-note').textContent = `${Math.round(gstRate * 100)}% GST (${price <= 2500 ? '<= ₹2,500' : '> ₹2,500'})`;
+      document.getElementById('out-payout').textContent = fmtINR.format(payoutPreCogs);
+      document.getElementById('out-tax-hold').textContent = ch.isMarketplace ? `TCS + TDS: ${fmtINR.format(cashTaxHold)} (credit)` : 'No TCS/TDS on D2C';
       const posProfit = Math.max(0, netProfit);
-
       const totalBar = posProfit + cogs + baseFees + (adSpend + rtoDrag) + outputGst;
-
-      const segs = [
-
-        [&#39;seg-profit&#39;, posProfit],
-
-        [&#39;seg-cogs&#39;, cogs],
-
-        [&#39;seg-fees&#39;, baseFees],
-
-        [&#39;seg-ads&#39;, adSpend + rtoDrag],
-
-        [&#39;seg-gst&#39;, outputGst]
-
-      ];
-
-      segs.forEach(([id, val]) =&gt; {
-
-        const el = document.getElementById(id);
-
-        const w = (val / totalBar) * 100;
-
+      [['seg-profit', posProfit], ['seg-cogs', cogs], ['seg-fees', baseFees], ['seg-ads', adSpend + rtoDrag], ['seg-gst', outputGst]].forEach(([id, val]) => {
+        const el = document.getElementById(id), w = (val / totalBar) * 100;
         el.style.width = `${w.toFixed(1)}%`;
-
-        el.textContent = w &gt;= 9 ? `${Math.round(w)}%` : &#39;&#39;;
-
+        el.textContent = w >= 9 ? `${Math.round(w)}%` : '';
       });
-
-
-
       const rows = [
-
-        [&#39;Selling Price (Customer Pays)&#39;, ch.name, fmtINR.format(price), false],
-
-        [&#39;Output Apparel GST&#39;, `${Math.round(gstRate * 100)}% (${price &lt;= 2500 ? &#39;&lt;= ₹2,500 slab&#39; : &#39;&gt; ₹2,500 slab&#39;})`, `-${fmtINR.format(outputGst)}`, false],
-
-        [&#39;Net Revenue (ex-GST)&#39;, &#39;Top-line revenue&#39;, fmtINR.format(netRev), true],
-
-        [&#39;Product Cost (Landed COGS)&#39;, &#39;Manufacturing + packaging&#39;, `-${fmtINR.format(cogs)}`, false],
-
-        [&#39;Commission / Gateway Fee&#39;, ch.commLabel(price), `-${fmtINR.format(commAmt)}`, false],
-
-        [&#39;Fixed / Closing + Forward Ship&#39;, `${fmtINR.format(fixedAmt)} fixed + ${fmtINR.format(fwdAmt)} ship`, `-${fmtINR.format(fixedAmt + fwdAmt)}`, false],
-
-        [&#39;Return / RTO Logistics Drag&#39;, `${Math.round(rtoPct * 100)}% return rate buffer`, `-${fmtINR.format(rtoDrag)}`, false],
-
-        [&#39;Ad Spend / CAC&#39;, `${Math.round(adsPct * 100)}% of selling price`, `-${fmtINR.format(adSpend)}`, false],
-
-        [&#39;18% GST on Fees (ITC Credit)&#39;, &#39;Deducted in payout, 100% ITC&#39;, `${fmtINR.format(gstOnFees)} (ITC)`, false],
-
-        [&#39;TCS (0.5%) + TDS 194-O (0.1%)&#39;, ch.isMarketplace ? &#39;Credited to GST/IT ledgers&#39; : &#39;Not applicable on D2C&#39;, ch.isMarketplace ? `${fmtINR.format(cashTaxHold)} (Credit)` : &#39;₹0&#39;, false],
-
-        [&#39;Final Net Profit per Unit&#39;, `${netMarginPct.toFixed(1)}% net margin`, fmtINR.format(netProfit), true]
-
+        ['Selling Price (Customer Pays)', ch.name, fmtINR.format(price), false],
+        ['Output Apparel GST', `${Math.round(gstRate * 100)}% (${price <= 2500 ? '<= ₹2,500 slab' : '> ₹2,500 slab'})`, `-${fmtINR.format(outputGst)}`, false],
+        ['Net Revenue (ex-GST)', 'Top-line revenue', fmtINR.format(netRev), true],
+        ['Product Cost (Landed COGS)', 'Manufacturing + packaging', `-${fmtINR.format(cogs)}`, false],
+        ['Commission / Gateway Fee', ch.commLabel(price), `-${fmtINR.format(commAmt)}`, false],
+        ['Fixed / Closing + Forward Ship', `${fmtINR.format(fixedAmt)} fixed + ${fmtINR.format(fwdAmt)} ship`, `-${fmtINR.format(fixedAmt + fwdAmt)}`, false],
+        ['Return / RTO Logistics Drag', `${Math.round(rtoPct * 100)}% return rate buffer`, `-${fmtINR.format(rtoDrag)}`, false],
+        ['Ad Spend / CAC', `${Math.round(adsPct * 100)}% of selling price`, `-${fmtINR.format(adSpend)}`, false],
+        ['18% GST on Fees (ITC Credit)', 'Deducted in payout, 100% ITC', `${fmtINR.format(gstOnFees)} (ITC)`, false],
+        ['TCS (0.5%) + TDS 194-O (0.1%)', ch.isMarketplace ? 'Credited to GST/IT ledgers' : 'Not applicable on D2C', ch.isMarketplace ? `${fmtINR.format(cashTaxHold)} (Credit)` : '₹0', false],
+        ['Final Net Profit per Unit', `${netMarginPct.toFixed(1)}% net margin`, fmtINR.format(netProfit), true]
       ];
-
-
-
-      const tbody = document.getElementById(&#39;breakdown-body&#39;);
-
-      tbody.replaceChildren(...rows.map(([label, rule, amt, hl]) =&gt; {
-
-        const tr = document.createElement(&#39;tr&#39;);
-
-        if (hl) tr.className = &#39;row-highlight&#39;;
-
-        const td1 = document.createElement(&#39;td&#39;);
-
-        const dMain = document.createElement(&#39;div&#39;);
-
-        dMain.className = &#39;item-main&#39;;
-
-        dMain.textContent = label;
-
-        const dRule = document.createElement(&#39;div&#39;);
-
-        dRule.className = &#39;item-rule&#39;;
-
-        dRule.textContent = rule;
-
+      document.getElementById('breakdown-body').replaceChildren(...rows.map(([label, rule, amt, hl]) => {
+        const tr = document.createElement('tr');
+        if (hl) tr.className = 'row-highlight';
+        const td1 = document.createElement('td');
+        const dMain = document.createElement('div'); dMain.className = 'item-main'; dMain.textContent = label;
+        const dRule = document.createElement('div'); dRule.className = 'item-rule'; dRule.textContent = rule;
         td1.append(dMain, dRule);
-
-        const td2 = document.createElement(&#39;td&#39;);
-
-        td2.className = &#39;num-cell&#39;;
-
-        td2.textContent = amt;
-
+        const td2 = document.createElement('td'); td2.className = 'num-cell'; td2.textContent = amt;
         tr.append(td1, td2);
-
         return tr;
-
       }));
-
     }
-
-
-
-    [priceEl, cogsEl, adsEl, rtoEl].forEach(el =&gt; el.addEventListener(&#39;input&#39;, updateCalc));
-
+    [priceEl, cogsEl, adsEl, rtoEl].forEach(el => el.addEventListener('input', updateCalc));
     updateCalc();
-
-  &lt;/script&gt;
-
-&lt;/body&gt;
-
-&lt;/html&gt;
+  </script>
+</body>
+</html>
