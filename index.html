@@ -131,4 +131,88 @@
     <div class="table-card">
       <table>
         <thead><tr><th>Cost / Tax Line Item</th><th class="num-cell">Amount (INR)</th></tr></thead>
-        <tbody id="breakdown-
+        <tbody id="breakdown-body"></tbody>
+      </table>
+    </div>
+  </div>
+  <script>
+    const fmtINR = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+    let activeChannel = 'd2c';
+    const channels = {
+      d2c: { name: 'Own D2C (Shopify)', note: '2% PG fee, T+2 payout, no marketplace commission', commRate: () => 0.02, commLabel: () => '2.0% Payment Gateway', fixedFee: () => 0, fwdShip: () => 80, isMarketplace: false },
+      amazon: { name: 'Amazon India', note: '0% referral <= ₹1,000; 23% above ₹1,000', commRate: (p) => (p <= 1000 ? 0 : 0.23), commLabel: (p) => (p <= 1000 ? '0% Referral (<= ₹1,000)' : '23.0% Referral (> ₹1,000)'), fixedFee: (p) => (p <= 500 ? 25 : (p <= 1000 ? 45 : 65)), fwdShip: () => 75, isMarketplace: true },
+      flipkart: { name: 'Flipkart', note: '0% fashion commission + fixed & collection fees', commRate: () => 0.02, commLabel: () => '0% Comm + 2.0% Collection', fixedFee: (p) => (p <= 1000 ? 35 : 50), fwdShip: () => 75, isMarketplace: true },
+      myntra: { name: 'Myntra', note: '20% std commission (0% under Rising Stars), D+15 payout', commRate: () => 0.215, commLabel: () => '20% Comm + 1.5% Collection', fixedFee: () => 25, fwdShip: () => 80, isMarketplace: true },
+      ajio: { name: 'Ajio (Emerging)', note: '23% commission, flat ₹95 forward shipping', commRate: () => 0.23, commLabel: () => '23.0% Emerging Brand', fixedFee: () => 0, fwdShip: () => 95, isMarketplace: true }
+    };
+    const priceEl = document.getElementById('in-price');
+    const cogsEl = document.getElementById('in-cogs');
+    const adsEl = document.getElementById('in-ads');
+    document.querySelectorAll('.seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        activeChannel = btn.getAttribute('data-ch');
+        updateCalc();
+      });
+    });
+    function updateCalc() {
+      const price = Math.max(0, parseFloat(priceEl.value) || 0);
+      const cogs = Math.max(0, parseFloat(cogsEl.value) || 0);
+      const adsPct = Math.min(100, Math.max(0, parseFloat(adsEl.value) || 0)) / 100;
+      const ch = channels[activeChannel];
+      document.getElementById('channel-badge').textContent = ch.note;
+      const gstRate = price <= 2500 ? 0.05 : 0.18;
+      const netRev = price / (1 + gstRate), outputGst = price - netRev;
+      const commAmt = price * ch.commRate(price), fixedAmt = price > 0 ? ch.fixedFee(price) : 0, fwdAmt = price > 0 ? ch.fwdShip() : 0;
+      const baseFees = commAmt + fixedAmt + fwdAmt, gstOnFees = baseFees * 0.18;
+      const adSpend = price * adsPct;
+      const tcsAmt = ch.isMarketplace ? netRev * 0.005 : 0, tdsAmt = ch.isMarketplace ? price * 0.001 : 0;
+      const cashTaxHold = tcsAmt + tdsAmt;
+      const payoutPreCogs = price - baseFees - gstOnFees - cashTaxHold;
+      const netProfit = netRev - cogs - baseFees - adSpend;
+      const netMarginPct = netRev > 0 ? (netProfit / netRev) * 100 : 0;
+      const profitEl = document.getElementById('out-profit');
+      profitEl.textContent = fmtINR.format(netProfit);
+      profitEl.style.color = netProfit >= 0 ? 'var(--positive)' : 'var(--error)';
+      document.getElementById('out-margin').textContent = `${netMarginPct.toFixed(1)}% of Net Rev (ex-GST)`;
+      document.getElementById('out-netrev').textContent = fmtINR.format(netRev);
+      document.getElementById('out-gst-note').textContent = `${Math.round(gstRate * 100)}% GST (${price <= 2500 ? '<= ₹2,500' : '> ₹2,500'})`;
+      document.getElementById('out-payout').textContent = fmtINR.format(payoutPreCogs);
+      document.getElementById('out-tax-hold').textContent = ch.isMarketplace ? `TCS + TDS: ${fmtINR.format(cashTaxHold)} (credit)` : 'No TCS/TDS on D2C';
+      const posProfit = Math.max(0, netProfit);
+      const totalBar = Math.max(1, posProfit + cogs + baseFees + adSpend + outputGst);
+      [['seg-profit', posProfit], ['seg-cogs', cogs], ['seg-fees', baseFees], ['seg-ads', adSpend], ['seg-gst', outputGst]].forEach(([id, val]) => {
+        const el = document.getElementById(id), w = (val / totalBar) * 100;
+        el.style.width = `${w.toFixed(1)}%`;
+        el.textContent = w >= 9 ? `${Math.round(w)}%` : '';
+      });
+      const rows = [
+        ['Selling Price (Customer Pays)', ch.name, fmtINR.format(price), false],
+        ['Output Apparel GST', `${Math.round(gstRate * 100)}% (${price <= 2500 ? '<= ₹2,500 slab' : '> ₹2,500 slab'})`, `-${fmtINR.format(outputGst)}`, false],
+        ['Net Revenue (ex-GST)', 'Top-line revenue', fmtINR.format(netRev), true],
+        ['Product Cost (Landed COGS)', 'Manufacturing + packaging', `-${fmtINR.format(cogs)}`, false],
+        ['Commission / Gateway Fee', ch.commLabel(price), `-${fmtINR.format(commAmt)}`, false],
+        ['Fixed / Closing + Forward Ship', `${fmtINR.format(fixedAmt)} fixed + ${fmtINR.format(fwdAmt)} ship`, `-${fmtINR.format(fixedAmt + fwdAmt)}`, false],
+        ['Ad Spend / CAC', `${Math.round(adsPct * 100)}% of selling price`, `-${fmtINR.format(adSpend)}`, false],
+        ['18% GST on Fees (ITC Credit)', 'Deducted in payout, 100% ITC', `${fmtINR.format(gstOnFees)} (ITC)`, false],
+        ['TCS (0.5%) + TDS 194-O (0.1%)', ch.isMarketplace ? 'Credited to GST/IT ledgers' : 'Not applicable on D2C', ch.isMarketplace ? `${fmtINR.format(cashTaxHold)} (Credit)` : '₹0', false],
+        ['Final Net Profit per Unit', `${netMarginPct.toFixed(1)}% net margin`, fmtINR.format(netProfit), true]
+      ];
+      document.getElementById('breakdown-body').replaceChildren(...rows.map(([label, rule, amt, hl]) => {
+        const tr = document.createElement('tr');
+        if (hl) tr.className = 'row-highlight';
+        const td1 = document.createElement('td');
+        const dMain = document.createElement('div'); dMain.className = 'item-main'; dMain.textContent = label;
+        const dRule = document.createElement('div'); dRule.className = 'item-rule'; dRule.textContent = rule;
+        td1.append(dMain, dRule);
+        const td2 = document.createElement('td'); td2.className = 'num-cell'; td2.textContent = amt;
+        tr.append(td1, td2);
+        return tr;
+      }));
+    }
+    [priceEl, cogsEl, adsEl].forEach(el => el.addEventListener('input', updateCalc));
+    updateCalc();
+  </script>
+</body>
+</html>
